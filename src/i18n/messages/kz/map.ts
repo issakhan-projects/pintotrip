@@ -1,5 +1,6 @@
 export const map = {
-  legendAria: "Қала аймақтарының шартты белгілері",
+  legendAria: "Картадағы мәртебе сүзгісі",
+  filterTitle: "Картада көрсету",
   legend: {
     visited: "Барылған",
     planned: "Жоспарланған",

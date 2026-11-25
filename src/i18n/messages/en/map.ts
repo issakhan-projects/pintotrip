@@ -1,5 +1,6 @@
 export const map = {
-  legendAria: "City area legend",
+  legendAria: "Map status filter",
+  filterTitle: "Show on map",
   legend: {
     visited: "Visited",
     planned: "Planned",

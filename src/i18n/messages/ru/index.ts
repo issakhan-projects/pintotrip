@@ -22,6 +22,7 @@ import { ui } from "./ui";
 import { credits } from "./credits";
 import { aroundMe } from "./aroundMe";
 import { badges } from "./badges";
+import { ranks } from "./ranks";
 
 export const ru = {
   common,
@@ -47,6 +48,7 @@ export const ru = {
   credits,
   aroundMe,
   badges,
+  ranks,
   promo: {
     error: {
       not_found: "Промокод не найден.",

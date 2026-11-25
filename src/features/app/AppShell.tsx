@@ -11,7 +11,12 @@ import { MapListToggle, type MapListMode } from "@/features/app/MapListToggle";
 import { NotificationsModal } from "@/features/app/NotificationsModal";
 import { TravelMap, type MapInteractionMode } from "@/features/map/TravelMap";
 import { PlacePreviewSheet } from "@/features/map/PlacePreviewSheet";
-import { MapCityLegend } from "@/features/map/MapCityLegend";
+import {
+  DEFAULT_MAP_STATUS_FILTER,
+  isStatusVisible,
+  MapCityLegend,
+  type MapStatusFilter,
+} from "@/features/map/MapCityLegend";
 import { buildLivingRoutesFromTrips } from "@/features/map/livingRoutes";
 import { PlacesList } from "@/features/places/PlacesList";
 import { PlaceDetailSheet } from "@/features/places/PlaceDetailSheet";
@@ -127,6 +132,9 @@ export function AppShell({ user, onLogout, initialTab }: AppShellProps) {
   const [profileMountKey, setProfileMountKey] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [statusFilter, setStatusFilter] = useState<MapStatusFilter>(
+    DEFAULT_MAP_STATUS_FILTER
+  );
   const mapRef = useRef<MapInstance | null>(null);
 
   useEffect(() => {
@@ -209,8 +217,13 @@ export function AppShell({ user, onLogout, initialTab }: AppShellProps) {
     needsOnboarding: needsTravelProfile,
   });
 
+  const visibleLocations = useMemo(
+    () => locations.filter((place) => isStatusVisible(place.status, statusFilter)),
+    [locations, statusFilter]
+  );
+
   const markers: MapMarkerInput[] = useMemo(() => {
-    const placeMarkers: MapMarkerInput[] = locations.map((place) => ({
+    const placeMarkers: MapMarkerInput[] = visibleLocations.map((place) => ({
       id: place.id,
       lat: place.lat,
       lon: place.lon,
@@ -220,27 +233,30 @@ export function AppShell({ user, onLogout, initialTab }: AppShellProps) {
       googlePlaceId: place.city.googlePlaceId,
     }));
 
-    const cityMarkers: MapMarkerInput[] = favoriteCities.map((city) => ({
-      id: `${FAVORITE_CITY_MARKER_PREFIX}${city.cityId || city.id}`,
-      lat: city.lat,
-      lon: city.lon,
-      title: city.cityName,
-      kind: "city" as const,
-      ...(city.safeRate && Number.isFinite(city.safeRate.score)
-        ? {
-            safeRate: {
-              score: city.safeRate.score,
-              outOf: city.safeRate.outOf,
-            },
-          }
-        : {}),
-      ...(city.currency?.trim()
-        ? { currency: city.currency.trim().toUpperCase() }
-        : {}),
-    }));
+    const cityMarkers: MapMarkerInput[] = favoriteCities
+      .filter((city) => isStatusVisible(city.status, statusFilter))
+      .map((city) => ({
+        id: `${FAVORITE_CITY_MARKER_PREFIX}${city.cityId || city.id}`,
+        lat: city.lat,
+        lon: city.lon,
+        title: city.cityName,
+        kind: "city" as const,
+        status: city.status,
+        ...(city.safeRate && Number.isFinite(city.safeRate.score)
+          ? {
+              safeRate: {
+                score: city.safeRate.score,
+                outOf: city.safeRate.outOf,
+              },
+            }
+          : {}),
+        ...(city.currency?.trim()
+          ? { currency: city.currency.trim().toUpperCase() }
+          : {}),
+      }));
 
     return [...cityMarkers, ...placeMarkers];
-  }, [locations, favoriteCities]);
+  }, [visibleLocations, favoriteCities, statusFilter]);
 
   const legendCounts = useMemo(() => {
     let visited = 0;
@@ -407,7 +423,7 @@ export function AppShell({ user, onLogout, initialTab }: AppShellProps) {
           markers={markers}
           livingRoutes={livingRoutes}
           livingRoutesActive={showMapSurface}
-          cityLocations={canHighlightMaps ? locations : []}
+          cityLocations={canHighlightMaps ? visibleLocations : []}
           onCityPlaceIdResolved={
             canHighlightMaps
               ? (batch) => {
@@ -425,8 +441,12 @@ export function AppShell({ user, onLogout, initialTab }: AppShellProps) {
             void handleMapClick(coords);
           }}
         />
-        {showMapSurface && canHighlightMaps ? (
-          <MapCityLegend counts={legendCounts} />
+        {showMapSurface ? (
+          <MapCityLegend
+            counts={legendCounts}
+            filter={statusFilter}
+            onFilterChange={setStatusFilter}
+          />
         ) : null}
       </div>
 

@@ -47,6 +47,13 @@
   --color-surface-default: var(--color-surface);
   --color-text-primary: var(--color-text);
   --color-accent: var(--color-primary);
+
+  /* 8. Charts (shadcn/ui + Recharts) */
+  --chart-1: #42005e;
+  --chart-2: #7a3d9e;
+  --chart-3: #0d9488;
+  --chart-4: #ca8a04;
+  --chart-5: #2563eb;
 }
 
 @theme inline {

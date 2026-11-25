@@ -2,6 +2,15 @@ export { Sheet } from "./Sheet";
 export { StatusBadge } from "./StatusBadge";
 export { SearchableSelect } from "./SearchableSelect";
 export type { SearchableSelectOption } from "./SearchableSelect";
+export {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+  ChartStyle,
+} from "./chart";
+export type { ChartConfig } from "./chart";
 export { Button } from "./Button";
 export type {
   ButtonProps,

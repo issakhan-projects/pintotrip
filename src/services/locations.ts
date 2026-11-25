@@ -167,21 +167,26 @@ function applyLocationsSnapshot(
     byId.set(chosen.id, chosen);
   }
 
+  const hasMore = pageItems.length >= LOCATIONS_PAGE_SIZE;
+
   // Keep places just created/patched locally that are missing from this page
   // (pending serverTimestamp + orderBy gap, or in-flight soft overwrite).
+  // Also keep prior cache rows while page-1 refresh still has more pages — so
+  // subscribers (map, dashboards) don't briefly see only the first page.
   if (prev) {
     const now = Date.now();
     for (const loc of prev.items) {
       if (byId.has(loc.id)) continue;
       if (!isActiveLocation(loc)) continue;
-      if (now - Math.max(createdAtMillis(loc), updatedAtMillis(loc)) < 60_000) {
+      const recent =
+        now - Math.max(createdAtMillis(loc), updatedAtMillis(loc)) < 60_000;
+      if (recent || hasMore || prev.complete || prev.hasMore) {
         byId.set(loc.id, loc);
       }
     }
   }
 
   const items = sortByCreatedAtDesc([...byId.values()]);
-  const hasMore = pageItems.length >= LOCATIONS_PAGE_SIZE;
   const nextSynced =
     syncedAtMillis !== undefined
       ? syncedAtMillis
@@ -503,6 +508,32 @@ function activeLocationCount(items: SavedLocation[]): number {
 }
 
 /**
+ * Ensure the shared locations cache holds the full active collection
+ * (paginate until `complete`), then return that cache state.
+ */
+export async function ensureCompleteLocations(
+  userId: string
+): Promise<LocationsCacheState> {
+  const key = locationsKey(userId);
+  const cached = locationsStore.get(key);
+  if (cached?.complete) return cached;
+
+  // A single upsert can seed the store before a list query. That is not the
+  // subcollection size (complete stays false and there is no page cursor).
+  const needsFullLoad = !cached || (!cached.complete && !cached.hasMore);
+  let state = needsFullLoad
+    ? await ensureLocations(userId, { hard: Boolean(cached) })
+    : cached ?? (await ensureLocations(userId));
+
+  if (!state.complete) {
+    await loadRemainingLocationPages(userId);
+    state = locationsStore.get(key) ?? state;
+  }
+
+  return state;
+}
+
+/**
  * Active locations in users/{uid}/locations.
  * A complete list cache is the count (0 reads). Otherwise the subcollection
  * is loaded into that cache, then counted.
@@ -525,15 +556,19 @@ export async function countUserLocations(
     return activeLocationCount(cached.items);
   }
 
-  // A single upsert can seed the store before a list query. That is not the
-  // subcollection size (complete stays false and there is no page cursor).
+  if (atLeast == null) {
+    const state = await ensureCompleteLocations(userId);
+    return activeLocationCount(state.items);
+  }
+
+  // Cap check: stop paging once the prefix is large enough.
   const needsFullLoad = !cached || (!cached.complete && !cached.hasMore);
   let state = needsFullLoad
     ? await ensureLocations(userId, { hard: Boolean(cached) })
     : cached;
   if (!state) return 0;
 
-  if (atLeast != null && activeLocationCount(state.items) >= atLeast) {
+  if (activeLocationCount(state.items) >= atLeast) {
     return activeLocationCount(state.items);
   }
 

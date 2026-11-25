@@ -1,17 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import {
-  Award,
-  Backpack,
+  ChartColumn,
   CreditCard,
   Crown,
   FileText,
   Globe2,
   LogOut,
-  MapPin,
   Pencil,
   Settings,
   Users,
@@ -31,10 +29,12 @@ import {
   findNewlyEarnedBadgeIds,
   syncEarnedBadges,
 } from "@/features/badges";
+import { evaluateRank } from "@/features/ranks";
 import { computePlaceStats } from "@/features/places/groupLocations";
 import { AiCreditsCard } from "@/features/profile/AiCreditsCard";
 import { ProfileMenuRow } from "@/features/profile/ProfileMenuRow";
 import { ProfileSubView } from "@/features/profile/ProfileSubView";
+import { ProfileDashboardsView } from "@/features/profile/ProfileDashboardsView";
 import { TravelPreferencesView } from "@/features/profile/TravelPreferencesView";
 import { AccountView } from "@/features/profile/AccountView";
 import { SubscriptionView } from "@/features/profile/SubscriptionView";
@@ -52,12 +52,12 @@ import { useI18n } from "@/i18n";
 import type { UiLocaleCode } from "@/i18n/locales";
 import { updateUserProfile } from "@/services/users";
 import { REFERRAL_REWARD_AI_CREDITS } from "@/types/credits";
-import { cx } from "@/lib/utils";
 
 type ProfileView =
   | "home"
   | "countries"
   | "visited"
+  | "dashboards"
   | "travel"
   | "documents"
   | "badges"
@@ -122,15 +122,32 @@ export function ProfilePanel({
     [locations]
   );
 
-  const badgeProgress = useMemo(() => {
-    const activity = buildBadgeActivityStats({
-      locations,
-      trips,
-      favoriteCities,
-      profile,
-    });
-    return evaluateBadges(activity, profile?.earnedBadges);
-  }, [locations, trips, favoriteCities, profile]);
+  const activityStats = useMemo(
+    () =>
+      buildBadgeActivityStats({
+        locations,
+        trips,
+        favoriteCities,
+        profile,
+      }),
+    [locations, trips, favoriteCities, profile]
+  );
+
+  const badgeProgress = useMemo(
+    () => evaluateBadges(activityStats, profile?.earnedBadges),
+    [activityStats, profile?.earnedBadges]
+  );
+
+  const rankProgress = useMemo(
+    () =>
+      evaluateRank({
+        locations,
+        trips,
+        favoriteCities,
+        profile,
+      }),
+    [locations, trips, favoriteCities, profile]
+  );
 
   useEffect(() => {
     trackEvent(AnalyticsEvents.PROFILE_OPENED);
@@ -197,6 +214,7 @@ export function ProfilePanel({
     const titles: Record<Exclude<ProfileView, "home">, string> = {
       countries: t("profile.titles.countries"),
       visited: t("profile.titles.visited"),
+      dashboards: t("profile.titles.dashboards"),
       travel: t("profile.titles.travel"),
       documents: t("profile.titles.documents"),
       badges: t("profile.titles.badges"),
@@ -222,6 +240,16 @@ export function ProfilePanel({
             locations={visitedLocations}
             emptyTitle={t("profile.visitedEmptyTitle")}
             emptyBody={t("profile.visitedEmptyBody")}
+            onExploreMap={onExploreMap}
+          />
+        ) : null}
+        {view === "dashboards" ? (
+          <ProfileDashboardsView
+            userId={user.uid}
+            trips={trips}
+            favoriteCities={favoriteCities}
+            profile={profile}
+            rankProgressFallback={rankProgress}
             onExploreMap={onExploreMap}
           />
         ) : null}
@@ -374,29 +402,17 @@ export function ProfilePanel({
                     />
                   </div>
 
-                  <div className="mt-4 grid grid-cols-3 gap-2">
-                    <StatButton
-                      label={t("profile.stat.countries")}
-                      value={stats.countries}
-                      iconTone="green"
-                      icon={<Globe2 className="h-4 w-4" strokeWidth={2} />}
-                      onClick={() => openStat("countries")}
-                    />
-                    <StatButton
-                      label={t("profile.stat.places")}
-                      value={stats.places}
-                      iconTone="blue"
-                      icon={<MapPin className="h-4 w-4" strokeWidth={2} />}
-                      onClick={() => openStat("places")}
-                    />
-                    <StatButton
-                      label={t("profile.stat.visited")}
-                      value={stats.visited}
-                      iconTone="red"
-                      icon={<Backpack className="h-4 w-4" strokeWidth={2} />}
-                      onClick={() => openStat("visited")}
-                    />
-                  </div>
+                  <ProfileStatsBar
+                    countries={stats.countries}
+                    places={stats.places}
+                    visited={stats.visited}
+                    labels={{
+                      countries: t("profile.stat.countries"),
+                      places: t("profile.stat.places"),
+                      visited: t("profile.stat.visited"),
+                    }}
+                    onSelect={openStat}
+                  />
                 </div>
               </div>
 
@@ -455,6 +471,14 @@ export function ProfilePanel({
 
             <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-surface-elevated">
               <ProfileMenuRow
+                icon={<ChartColumn className="h-4 w-4" />}
+                title={t("profile.menu.dashboards")}
+                description={t("profile.menu.dashboardsDesc")}
+                onClick={() =>
+                  openMenu("dashboards", AnalyticsEvents.DASHBOARDS_OPENED)
+                }
+              />
+              <ProfileMenuRow
                 icon={<Globe2 className="h-4 w-4" />}
                 title={t("profile.menu.travel")}
                 description={t("profile.menu.travelDesc")}
@@ -470,14 +494,6 @@ export function ProfilePanel({
                 title={t("profile.menu.documents")}
                 description={t("profile.menu.documentsDesc")}
                 onClick={() => setView("documents")}
-              />
-              <ProfileMenuRow
-                icon={<Award className="h-4 w-4" />}
-                title={t("profile.menu.badges")}
-                description={t("profile.menu.badgesDesc")}
-                onClick={() =>
-                  openMenu("badges", AnalyticsEvents.BADGES_OPENED)
-                }
               />
               <ProfileMenuRow
                 icon={<CreditCard className="h-4 w-4" />}
@@ -521,48 +537,92 @@ export function ProfilePanel({
   );
 }
 
-const STAT_ICON_TONES = {
-  green: "bg-success-background text-success",
-  blue: "bg-[#EFF6FF] text-[#2563EB]",
-  red: "bg-error-background text-error",
-} as const;
+const STAT_SEGMENTS = [
+  {
+    key: "countries" as const,
+    color: "#22C55E",
+  },
+  {
+    key: "places" as const,
+    color: "#7C3AED",
+  },
+  {
+    key: "visited" as const,
+    color: "#F59E0B",
+  },
+];
 
-function StatButton({
-  label,
-  value,
-  icon,
-  iconTone,
-  onClick,
+function ProfileStatsBar({
+  countries,
+  places,
+  visited,
+  labels,
+  onSelect,
 }: {
-  label: string;
-  value: number;
-  icon: ReactNode;
-  iconTone: keyof typeof STAT_ICON_TONES;
-  onClick: () => void;
+  countries: number;
+  places: number;
+  visited: number;
+  labels: Record<"countries" | "places" | "visited", string>;
+  onSelect: (stat: "countries" | "places" | "visited") => void;
 }) {
+  const values = { countries, places, visited };
+  const total = countries + places + visited;
+  const hasData = total > 0;
+
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex items-center gap-2.5 rounded-2xl border border-border bg-surface-elevated px-2.5 py-3 text-left transition-colors hover:bg-surface"
-    >
-      <span
-        className={cx(
-          "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl",
-          STAT_ICON_TONES[iconTone]
-        )}
-        aria-hidden
+    <div className="mt-4 space-y-3">
+      <div
+        className="flex h-3 w-full gap-1 overflow-hidden"
+        role="img"
+        aria-label={`${labels.countries} ${countries}, ${labels.places} ${places}, ${labels.visited} ${visited}`}
       >
-        {icon}
-      </span>
-      <span className="min-w-0">
-        <p className="text-lg font-bold tabular-nums leading-none text-text">
-          {value}
-        </p>
-        <p className="mt-1 text-[11px] leading-none text-text-secondary">
-          {label}
-        </p>
-      </span>
-    </button>
+        {hasData
+          ? STAT_SEGMENTS.map(({ key, color }) => {
+              const value = values[key];
+              if (value <= 0) return null;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  title={`${labels[key]}: ${value}`}
+                  onClick={() => onSelect(key)}
+                  className="h-full min-w-2 rounded-full transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                  style={{
+                    flexGrow: value,
+                    flexBasis: 0,
+                    backgroundColor: color,
+                  }}
+                />
+              );
+            })
+          : (
+            <div className="h-full w-full rounded-full bg-surface" />
+          )}
+      </div>
+
+      <ul className="flex flex-wrap gap-x-4 gap-y-2">
+        {STAT_SEGMENTS.map(({ key, color }) => (
+          <li key={key}>
+            <button
+              type="button"
+              onClick={() => onSelect(key)}
+              className="inline-flex items-center gap-2 text-left transition-opacity hover:opacity-80"
+            >
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: color }}
+                aria-hidden
+              />
+              <span className="text-xs text-text-secondary">
+                <span className="font-semibold tabular-nums text-text">
+                  {values[key]}
+                </span>{" "}
+                {labels[key]}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

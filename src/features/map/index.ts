@@ -5,5 +5,12 @@ export {
   LivingRoutesController,
 } from "./livingRoutes";
 export { PlacePreviewSheet } from "./PlacePreviewSheet";
-export { MapCityLegend } from "./MapCityLegend";
-export type { MapCityLegendCounts } from "./MapCityLegend";
+export {
+  MapCityLegend,
+  DEFAULT_MAP_STATUS_FILTER,
+  isStatusVisible,
+} from "./MapCityLegend";
+export type {
+  MapCityLegendCounts,
+  MapStatusFilter,
+} from "./MapCityLegend";

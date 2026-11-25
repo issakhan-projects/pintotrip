@@ -17,6 +17,8 @@ export const profile = {
   cta: "Шақыру",
   },
   menu: {
+  dashboards: "Дашбордтар",
+  dashboardsDesc: "Ранг, графиктер және саяхат статистикасы",
   travel: "Саяхат баптаулары",
   travelDesc: "Ел, валюта, тіл",
   documents: "Менің құжаттарым",
@@ -31,6 +33,7 @@ export const profile = {
   titles: {
   countries: "Елдер",
   visited: "Барылған",
+  dashboards: "Дашбордтар",
   travel: "Саяхат баптаулары",
   documents: "Менің құжаттарым",
   badges: "Белгілер",
@@ -42,6 +45,20 @@ export const profile = {
   terms: "Пайдалану шарттары",
   about: "Қосымша туралы",
   },
+  dashboard: {
+  emptyTitle: "Әзірге графикке дерек жоқ",
+  emptyBody: "Елдер, түрлер және мәртебені көру үшін картаға орындар сақтаңыз.",
+  noData: "Бұл график үшін әзірге дерек жоқ.",
+  places: "Орындар",
+  uncategorized: "Санатсыз",
+  countriesTitle: "Елдер",
+  countriesDesc: "Сақталған орындар ел бойынша",
+  typesTitle: "Орын түрлері",
+  typesDesc: "Жағажай, көрініс, тамақ және т.б.",
+  statusTitle: "Бару мәртебесі",
+  statusDesc: "Барылған, жоспарланған және барғым келеді",
+  },
+
   visitedEmptyTitle: "Әзірге барған орындар жоқ",
   visitedEmptyBody: "Орындарды барған деп белгілеңіз — олар осы жерде пайда болады.",
   legal: {

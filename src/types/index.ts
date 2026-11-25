@@ -7,6 +7,8 @@ export type {
   EarnedBadgesMap,
 } from "./badge";
 export { BADGE_IDS } from "./badge";
+export type { RankId, RankDefinition } from "./rank";
+export { RANK_IDS } from "./rank";
 export type {
   TravelProfile,
   TravelProfileInput,

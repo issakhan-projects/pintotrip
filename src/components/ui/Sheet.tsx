@@ -56,7 +56,7 @@ export function Sheet({
       return;
     }
 
-    const armId = window.setTimeout(() => setBackdropArmed(true), 120);
+    const armId = window.setTimeout(() => setBackdropArmed(true), 220);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
@@ -74,7 +74,7 @@ export function Sheet({
 
   const heightClass =
     size === "sm"
-      ? "max-h-[55vh] md:max-h-[70vh]"
+      ? "max-h-[min(55vh,28rem)] md:max-h-[min(70vh,32rem)]"
       : size === "lg"
         ? "max-h-[92vh] md:max-h-[85vh]"
         : "max-h-[78vh] md:max-h-[80vh]";
@@ -84,7 +84,10 @@ export function Sheet({
       <button
         type="button"
         aria-label="Dismiss"
-        className="absolute inset-0 bg-text/35 backdrop-blur-[2px]"
+        className={cx(
+          "absolute inset-0 bg-text/35 backdrop-blur-[2px]",
+          !backdropArmed && "pointer-events-none"
+        )}
         onClick={() => {
           if (backdropArmed) onClose();
         }}

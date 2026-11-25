@@ -1,5 +1,6 @@
 export const map = {
-  legendAria: "Легенда зон города",
+  legendAria: "Фильтр статусов на карте",
+  filterTitle: "Показать на карте",
   legend: {
     visited: "Посещено",
     planned: "Запланировано",

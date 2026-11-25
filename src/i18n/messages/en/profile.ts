@@ -17,6 +17,8 @@ export const profile = {
     cta: "Invite",
   },
   menu: {
+    dashboards: "Dashboards",
+    dashboardsDesc: "Rank, charts, and travel stats",
     travel: "Travel Preferences",
     travelDesc: "Country, currency, language",
     documents: "My Documents",
@@ -31,6 +33,7 @@ export const profile = {
   titles: {
     countries: "Countries",
     visited: "Visited",
+    dashboards: "Dashboards",
     travel: "Travel Preferences",
     documents: "My Documents",
     badges: "Badges",
@@ -42,6 +45,20 @@ export const profile = {
     terms: "Terms of Service",
     about: "About",
   },
+  dashboard: {
+    emptyTitle: "No places to chart yet",
+    emptyBody: "Save places to your map to see countries, types, and status.",
+    noData: "Nothing to show for this chart yet.",
+    places: "Places",
+    uncategorized: "Uncategorized",
+    countriesTitle: "Countries",
+    countriesDesc: "Saved places by country",
+    typesTitle: "Place types",
+    typesDesc: "Beach, viewpoint, food, and more",
+    statusTitle: "Visit status",
+    statusDesc: "Visited, planned, and want to visit",
+  },
+
   visitedEmptyTitle: "No visited places yet",
   visitedEmptyBody: "Mark places as visited when you go — they'll show up here.",
   legal: {

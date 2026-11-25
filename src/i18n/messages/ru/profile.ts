@@ -17,6 +17,8 @@ export const profile = {
     cta: "Пригласить",
   },
   menu: {
+    dashboards: "Дашборды",
+    dashboardsDesc: "Ранг, графики и статистика путешествий",
     travel: "Настройки путешествий",
     travelDesc: "Страна, валюта, язык",
     documents: "Мои документы",
@@ -31,6 +33,7 @@ export const profile = {
   titles: {
     countries: "Страны",
     visited: "Посещено",
+    dashboards: "Дашборды",
     travel: "Настройки путешествий",
     documents: "Мои документы",
     badges: "Значки",
@@ -42,6 +45,20 @@ export const profile = {
     terms: "Условия использования",
     about: "О приложении",
   },
+  dashboard: {
+    emptyTitle: "Пока нечего показывать на графиках",
+    emptyBody: "Сохраняйте места на карте, чтобы увидеть страны, типы и статусы.",
+    noData: "Для этого графика пока нет данных.",
+    places: "Места",
+    uncategorized: "Без категории",
+    countriesTitle: "Страны",
+    countriesDesc: "Сохранённые места по странам",
+    typesTitle: "Типы мест",
+    typesDesc: "Пляж, смотровая, еда и другое",
+    statusTitle: "Статус посещения",
+    statusDesc: "Посещено, запланировано и хочу посетить",
+  },
+
   visitedEmptyTitle: "Пока нет посещённых мест",
   visitedEmptyBody: "Отмечайте места как посещённые — они появятся здесь.",
   legal: {

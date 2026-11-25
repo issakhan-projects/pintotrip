@@ -24,7 +24,10 @@ export const AnalyticsEvents = {
   SEARCH_USED: "search_used",
   PROFILE_OPENED: "profile_opened",
   PROFILE_STATISTICS_CLICKED: "profile_statistics_clicked",
+  DASHBOARDS_OPENED: "dashboards_opened",
+  RANKS_OPENED: "ranks_opened",
   BADGES_OPENED: "badges_opened",
+
   BADGE_UNLOCKED: "badge_unlocked",
   AI_CREDITS_VIEWED: "ai_credits_viewed",
   UPGRADE_CLICKED: "upgrade_clicked",
