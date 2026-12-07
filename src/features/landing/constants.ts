@@ -1,7 +1,9 @@
 import type { LocationStatus } from "@/types/location";
 
-/** High-quality travel photography (Unsplash). */
+/** High-quality travel photography (Unsplash) + landing illustrations. */
 export const LANDING_IMAGES = {
+  heroUnknownPlace: "/landing/hero-unknown-place.jpg",
+  footerBackground: "/landing/footer-background.jpg",
   heroPetra:
     "https://images.unsplash.com/photo-1666689464611-ab58097a06cf?auto=format&fit=crop&w=1200&q=80",
   petra:
@@ -90,4 +92,37 @@ export const HERO_FEATURE_KEYS = [
   "fromPhotos",
   "saveMap",
   "travelInfo",
+] as const;
+
+/** Illustration-only assets for the Features bento (text via i18n). */
+export const FEATURE_CARD_IMAGES = {
+  map: "/landing/feature-map.jpg",
+  photo: "/landing/feature-photo.jpg",
+  insights: "/landing/feature-insights.jpg",
+  planner: "/landing/feature-planner.jpg",
+  sync: "/landing/feature-sync.jpg",
+} as const;
+
+export const PROBLEM_KEYS = ["screenshots", "tabs", "context"] as const;
+
+export const PROBLEM_CARD_IMAGES = {
+  screenshots: "/landing/problem-screenshots.jpg",
+  tabs: "/landing/problem-tabs.jpg",
+  context: "/landing/problem-context.jpg",
+} as const;
+
+export const SOLUTION_STEP_KEYS = ["drop", "find", "map"] as const;
+
+export const SOLUTION_STEP_IMAGES = {
+  drop: "/landing/solution-drop.jpg",
+  find: "/landing/solution-find.jpg",
+  map: "/landing/solution-map.jpg",
+} as const;
+
+export const FEATURE_CARD_KEYS = [
+  "map",
+  "photo",
+  "insights",
+  "planner",
+  "sync",
 ] as const;

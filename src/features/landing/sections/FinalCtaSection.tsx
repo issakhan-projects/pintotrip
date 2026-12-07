@@ -10,9 +10,9 @@ export function FinalCtaSection() {
   const { t } = useI18n();
 
   return (
-    <section className="border-t border-border bg-background">
-      <div className="mx-auto">
-        <div className="relative overflow-hidden">
+    <section className="border-t border-border bg-landing-surface">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+        <div className="relative overflow-hidden rounded-[1.75rem] shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
           <div className="relative min-h-[320px] sm:min-h-[380px]">
             <Image
               src={LANDING_IMAGES.finalCta}
@@ -32,7 +32,7 @@ export function FinalCtaSection() {
               </p>
               <Link
                 href="/login"
-                className="btn-primary mt-6 h-11 w-fit gap-2 px-5"
+                className="btn-landing mt-6 h-11 w-fit gap-2 px-5"
               >
                 {t("landing.nav.startForFree")}
                 <ArrowRight className="h-4 w-4" aria-hidden />

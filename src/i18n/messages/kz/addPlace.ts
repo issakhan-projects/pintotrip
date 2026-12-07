@@ -75,6 +75,23 @@ export const addPlace = {
     verifying: "Қажет болса расталуда…",
   },
   analyzingHint: "Әдетте бұл \u0431\u0456\u0440\u043D\u0435\u0448\u0435 \u0441\u0435\u043A\u0443\u043D\u0434 \u0430\u043B\u0430\u0434\u044B.",
+  background: {
+    continueBrowsing: "Қарауды жалғастыру",
+    continueHint:
+      "Терезені жауып, қолданбаны пайдалана беріңіз — дайын болғанда хабарлаймыз.",
+    minimizeAria: "Фонда қарауды жалғастыру",
+    analyzingTitle: "Орын ізделуде…",
+    analyzingBody:
+      "Қарауды жалғастыра беріңіз — талдау біткенде хабарлаймыз.",
+    readyTitle: "Орын талдауы дайын",
+    readyBodyFound: "«{title}» табылды. Қарап, сақтау үшін басыңыз.",
+    readyBodyNotFound: "Орынды анықтай алмадық. Қарау үшін басыңыз.",
+    errorTitle: "Орын талдауы сәтсіз аяқталды",
+    errorBody: "Бірдеңе дұрыс болмады. Мәліметті көру үшін басыңыз.",
+    open: "Ашу",
+    review: "Қарау",
+    dismissAria: "Жабу",
+  },
   couldNotIdentify: "Бұл орынды анықтай алмадық.",
   tryAnotherPhoto: "Басқа фото көріңіз",
   backToOptions: "Опцияларға оралу",

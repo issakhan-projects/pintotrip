@@ -1,5 +1,8 @@
 export const landing = {
   nav: {
+    problems: "Problems",
+    solution: "Solution",
+    features: "Features",
     explore: "Explore",
     tripPlanner: "Trip Planner",
     howItWorks: "How it works",
@@ -15,6 +18,8 @@ export const landing = {
     title: "See it. Find it. Save it.",
     sub: "Turn any travel photo into a place on your map.",
     seeHow: "See how it works",
+    unknownPlace: "Where is this?",
+    unknownPlaceHint: "PinToTrip finds it for you",
     features: {
       fromPhotos: "Find places from photos",
       saveMap: "Save to your personal map",
@@ -22,6 +27,70 @@ export const landing = {
     },
     saved: "Saved to your map",
   },
+  problems: {
+    title: "Travel inspiration gets lost.",
+    sub: "Photos, links, and tips live everywhere — except where you need them.",
+    items: {
+      screenshots: {
+        title: "Screenshots go nowhere",
+        body: "That beautiful place sits in your camera roll with no name, no map, no plan.",
+      },
+      tabs: {
+        title: "Tabs and notes pile up",
+        body: "Instagram, Google Maps, and notes never become one trip.",
+      },
+      context: {
+        title: "You still don’t know enough",
+        body: "Visa, budget, best season, and local tips stay scattered until it’s too late.",
+      },
+    },
+  },
+  solution: {
+    title: "One place for every place you want to go.",
+    sub: "From photo to pin to trip — without the chaos.",
+    note: "Then explore city insights and turn saved places into a real itinerary.",
+    steps: {
+      drop: {
+        title: "Drop a photo",
+        body: "Any travel shot from your camera roll.",
+      },
+      find: {
+        title: "We find it",
+        body: "PinToTrip identifies the place.",
+      },
+      map: {
+        title: "It’s on your map",
+        body: "Saved with context, ready for your next journey.",
+      },
+    },
+  },
+  features: {
+    title: "Built for how you actually travel.",
+    sub: "Less searching. More going.",
+    cards: {
+      map: {
+        title: "Your personal travel map",
+        body: "Every place you save lives on one map — planned and visited, across the world.",
+      },
+      photo: {
+        title: "Find places from photos",
+        body: "Drop a screenshot or photo. We identify the place so you don’t have to dig.",
+      },
+      insights: {
+        title: "Know before you go",
+        body: "Best time, budget, currency, visa, attractions, and local tips in one view.",
+      },
+      planner: {
+        title: "Trip Planner",
+        body: "Turn saved places into day-by-day routes — organized, flexible, ready to travel.",
+      },
+      sync: {
+        title: "Sync everywhere",
+        body: "Access your map and plans on every device. Inspiration never stays stuck on one phone.",
+      },
+    },
+  },
+
   map: {
     title: "Your world, saved.",
     sub: "Every place you want to visit, in one map.",
@@ -215,6 +284,13 @@ export const landing = {
   cta: {
     title: "Your next destination might already be in your camera roll.",
     sub: "Find it. Save it. Go there.",
+  },
+  scrollCta: {
+    eyebrow: "Ready when you are",
+    title: "That place in your camera roll is waiting.",
+    body: "Find it, save it to your map, and start planning — free to begin.",
+    later: "Maybe later",
+    dismiss: "Close",
   },
   footer: {
     product: "Product",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Mail } from "lucide-react";
 import { useI18n } from "@/i18n";
 import { openCookieSettings } from "@/lib/cookies";
+import { LANDING_IMAGES } from "./constants";
 
 /**
  * Landing footer — three-column brand / product / CTA layout.
@@ -14,31 +15,43 @@ export function LandingFooter() {
   const year = new Date().getFullYear();
 
   const productLinks = [
+    { href: "#problems", label: t("landing.nav.problems") },
+    { href: "#solution", label: t("landing.nav.solution") },
+    { href: "#features", label: t("landing.nav.features") },
     { href: "#pricing", label: t("landing.nav.pricing") },
-    { href: "#trip-planner", label: t("landing.nav.tripPlanner") },
-    { href: "#how-it-works", label: t("landing.nav.howItWorks") },
-    { href: "#explore", label: t("landing.nav.explore") },
-    // TODO: re-enable when journal section is improved
-    // { href: "/journal", label: t("landing.nav.journal") },
     { href: "/login", label: t("landing.nav.startForFree") },
   ] as const;
 
   return (
-    <footer className="border-t border-border bg-surface">
-      <div className="mx-auto max-w-6xl px-4 pt-14 pb-8 sm:px-6 sm:pt-16 sm:pb-10">
+    <footer className="relative isolate overflow-hidden border-t border-border">
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <Image
+          src={LANDING_IMAGES.footerBackground}
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-white/62" />
+        <div className="absolute inset-0 bg-gradient-to-t from-landing-surface/80 via-white/40 to-white/55" />
+      </div>
+
+      <div className="relative mx-auto max-w-6xl px-4 pt-14 pb-8 sm:px-6 sm:pt-16 sm:pb-10">
         <div className="grid gap-12 md:grid-cols-3 md:gap-10 lg:gap-16">
           <div className="max-w-sm">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex items-center gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-accent"
             >
-              <Image
-                src="/icon.svg"
-                alt=""
-                width={28}
-                height={28}
-                className="h-7 w-7"
-              />
+              <span className="inline-flex h-7 w-7 overflow-hidden rounded-full">
+                <Image
+                  src="/icon.png"
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="h-7 w-7 object-cover"
+                />
+              </span>
               <span className="text-base font-semibold tracking-tight text-text">
                 PinToTrip
               </span>
@@ -52,7 +65,7 @@ export function LandingFooter() {
               <li>
                 <a
                   href="mailto:support@pintototrip.app"
-                  className="inline-flex items-center gap-2.5 text-sm text-text-secondary transition-colors hover:text-text"
+                  className="inline-flex items-center gap-2.5 text-sm text-text-secondary transition-colors hover:text-landing-accent"
                 >
                   <Mail className="h-4 w-4 shrink-0" aria-hidden />
                   support@pintototrip.app
@@ -70,7 +83,7 @@ export function LandingFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-text-secondary transition-colors hover:text-text"
+                    className="text-sm text-text-secondary transition-colors hover:text-landing-accent"
                   >
                     {link.label}
                   </Link>
@@ -86,17 +99,14 @@ export function LandingFooter() {
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-text-secondary">
               {t("landing.footer.startBody")}
             </p>
-            <Link
-              href="/login"
-              className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-text/20 bg-white px-5 text-sm font-medium text-text transition-all duration-200 hover:border-primary hover:bg-primary-tint hover:text-primary active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
+            <Link href="/login" className="btn-landing mt-6 h-11 px-5">
               {t("landing.nav.startForFree")}
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-border pt-6 sm:mt-14 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-border/80 pt-6 sm:mt-14 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-text-muted">
             {t("landing.footer.copyright", { year })}
           </p>

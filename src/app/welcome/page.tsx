@@ -33,7 +33,7 @@ export default function WelcomePage() {
           <div className="landing-float">
             <div className="landing-pin-drop">
               <Image
-                src="/icon.svg"
+                src="/icon.png"
                 alt=""
                 width={56}
                 height={56}

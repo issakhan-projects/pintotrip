@@ -58,9 +58,10 @@ export const paddleWebhook = onRequest(
     secrets: [...paddleSecrets],
     invoker: "public",
     cors: false,
-    // Keep one warm instance — cold starts with Secret Manager often take
-    // 30–60s and delay live plan unlock vs sandbox (where the instance is hot).
-    minInstances: 1,
+    // Scale to zero when idle (avoids ~$5–10/mo warm-instance billing).
+    // Cold starts with Secret Manager can take 1–3 minutes — UI copy tells
+    // users their payment is still being processed during that window.
+    minInstances: 0,
     memory: "512MiB",
     timeoutSeconds: 60,
   },

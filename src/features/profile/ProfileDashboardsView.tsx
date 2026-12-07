@@ -7,6 +7,7 @@ import {
   CartesianGrid,
   Cell,
   Label,
+  LabelList,
   Pie,
   PieChart,
   XAxis,
@@ -15,6 +16,8 @@ import {
 import type { SavedLocation } from "@/hooks/useLocations";
 import {
   ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
@@ -42,27 +45,14 @@ function activeCachedLocations(userId: string): SavedLocation[] {
   return items.filter((place) => place.deleted !== true);
 }
 
-const CHART_PALETTE = [
-  "#42005E",
-  "#7A3D9E",
-  "#0D9488",
-  "#CA8A04",
-  "#2563EB",
-  "#DB2777",
-  "#15803D",
-  "#B45309",
-  "#4F46E5",
-  "#0891B2",
-] as const;
-
 const STATUS_ORDER = ["visited", "planned", "want_to_visit"] as const;
 type DashboardStatus = (typeof STATUS_ORDER)[number];
 
-/** Hex only — avoid `var(--color-*)` colliding with ChartStyle `--color-{key}`. */
+/** Prefer `--chart-*` tokens (not `--color-*`) so ChartStyle key vars stay unique. */
 const STATUS_COLORS: Record<DashboardStatus, string> = {
-  visited: "#16A34A",
-  planned: "#2563EB",
-  want_to_visit: "#CA8A04",
+  visited: "var(--chart-1)",
+  planned: "var(--chart-2)",
+  want_to_visit: "var(--chart-3)",
 };
 
 const STATUS_LABEL_KEY: Record<DashboardStatus, string> = {
@@ -77,6 +67,33 @@ function isDashboardStatus(status: LocationStatus): status is DashboardStatus {
     status === "planned" ||
     status === "want_to_visit"
   );
+}
+
+function locationCreatedAt(place: SavedLocation): Date | null {
+  const ts = place.createdAt as
+    | { toDate?: () => Date; toMillis?: () => number }
+    | null
+    | undefined;
+  if (!ts) return null;
+  if (typeof ts.toDate === "function") {
+    try {
+      return ts.toDate();
+    } catch {
+      return null;
+    }
+  }
+  if (typeof ts.toMillis === "function") {
+    try {
+      return new Date(ts.toMillis());
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function monthKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
 
 interface ProfileDashboardsViewProps {
@@ -97,7 +114,7 @@ export function ProfileDashboardsView({
   rankProgressFallback,
   onExploreMap,
 }: ProfileDashboardsViewProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [locations, setLocations] = useState<SavedLocation[]>(() =>
     activeCachedLocations(userId)
   );
@@ -156,20 +173,31 @@ export function ProfileDashboardsView({
 
   const countryData = useMemo(() => {
     return groupLocationsByCountryCity(locations)
-      .map((country) => ({
-        countryId: country.countryId,
-        country: country.countryName,
-        places: country.total,
-        fill: CHART_PALETTE[0],
-      }))
-      .sort((a, b) => b.places - a.places)
-      .map((row, index) => ({
-        ...row,
-        fill: CHART_PALETTE[index % CHART_PALETTE.length],
-      }));
+      .map((country) => {
+        const counts: Record<DashboardStatus, number> = {
+          visited: 0,
+          planned: 0,
+          want_to_visit: 0,
+        };
+        for (const city of country.cities) {
+          for (const place of city.places) {
+            if (isDashboardStatus(place.status)) {
+              counts[place.status] += 1;
+            }
+          }
+        }
+        return {
+          countryId: country.countryId,
+          country: country.countryName,
+          places: country.total,
+          ...counts,
+        };
+      })
+      .filter((row) => row.places > 0)
+      .sort((a, b) => b.places - a.places);
   }, [locations]);
 
-  const countryChartHeight = Math.max(220, countryData.length * 28 + 24);
+  const countryChartHeight = Math.max(260, countryData.length * 32 + 48);
 
   const typeData = useMemo(() => {
     const counts = new Map<PlaceCategory | "uncategorized", number>();
@@ -179,17 +207,46 @@ export function ProfileDashboardsView({
     }
 
     return Array.from(counts.entries())
-      .map(([key, places], index) => ({
+      .map(([key, places]) => ({
         type: key,
         label:
           key === "uncategorized"
             ? t("profile.dashboard.uncategorized")
             : (PLACE_CATEGORY_LABELS[key] ?? key),
         places,
-        fill: CHART_PALETTE[index % CHART_PALETTE.length],
       }))
       .sort((a, b) => b.places - a.places);
   }, [locations, t]);
+
+  const monthData = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const place of locations) {
+      const date = locationCreatedAt(place);
+      if (!date || Number.isNaN(date.getTime())) continue;
+      const key = monthKey(date);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+
+    const keys = Array.from(counts.keys()).sort();
+    const recentKeys = keys.slice(-6);
+    const intlLocale = locale === "kz" ? "kk" : locale;
+    const formatter = new Intl.DateTimeFormat(intlLocale, {
+      month: "short",
+      year: "2-digit",
+    });
+
+    return recentKeys.map((key) => {
+      const [year, month] = key.split("-").map(Number);
+      const date = new Date(year, (month ?? 1) - 1, 1);
+      return {
+        monthKey: key,
+        month: formatter.format(date),
+        places: counts.get(key) ?? 0,
+      };
+    });
+  }, [locations, locale]);
+
+  const monthChartHeight = Math.max(200, monthData.length * 36 + 16);
 
   const statusCounts = useMemo(() => {
     const counts: Record<DashboardStatus, number> = {
@@ -227,29 +284,45 @@ export function ProfileDashboardsView({
   const countryConfig = useMemo(
     () =>
       ({
-        places: { label: t("profile.dashboard.places"), color: "var(--chart-1)" },
-        ...Object.fromEntries(
-          countryData.map((row) => [
-            row.countryId,
-            { label: row.country, color: row.fill },
-          ])
-        ),
+        visited: {
+          label: t("status.visited"),
+          color: "var(--chart-1)",
+        },
+        planned: {
+          label: t("status.planned"),
+          color: "var(--chart-2)",
+        },
+        want_to_visit: {
+          label: t("status.wantToVisit"),
+          color: "var(--chart-3)",
+        },
       }) satisfies ChartConfig,
-    [countryData, t]
+    [t]
   );
 
   const typeConfig = useMemo(
     () =>
       ({
-        places: { label: t("profile.dashboard.places"), color: "var(--chart-2)" },
-        ...Object.fromEntries(
-          typeData.map((row) => [
-            row.type,
-            { label: row.label, color: row.fill },
-          ])
-        ),
+        places: {
+          label: t("profile.dashboard.places"),
+          color: "var(--chart-2)",
+        },
       }) satisfies ChartConfig,
-    [typeData, t]
+    [t]
+  );
+
+  const monthConfig = useMemo(
+    () =>
+      ({
+        places: {
+          label: t("profile.dashboard.places"),
+          color: "var(--chart-3)",
+        },
+        label: {
+          color: "var(--color-surface-elevated)",
+        },
+      }) satisfies ChartConfig,
+    [t]
   );
 
   const statusConfig = useMemo(
@@ -345,11 +418,25 @@ export function ProfileDashboardsView({
                   cursor={false}
                   content={<ChartTooltipContent hideLabel />}
                 />
-                <Bar dataKey="places" radius={6}>
-                  {countryData.map((row) => (
-                    <Cell key={row.countryId} fill={row.fill} />
-                  ))}
-                </Bar>
+                <ChartLegend content={<ChartLegendContent />} />
+                <Bar
+                  dataKey="visited"
+                  stackId="a"
+                  fill="var(--color-visited)"
+                  radius={[4, 0, 0, 4]}
+                />
+                <Bar
+                  dataKey="planned"
+                  stackId="a"
+                  fill="var(--color-planned)"
+                  radius={0}
+                />
+                <Bar
+                  dataKey="want_to_visit"
+                  stackId="a"
+                  fill="var(--color-want_to_visit)"
+                  radius={[0, 4, 4, 0]}
+                />
               </BarChart>
             </ChartContainer>
           </div>
@@ -370,7 +457,7 @@ export function ProfileDashboardsView({
             <BarChart
               accessibilityLayer
               data={typeData}
-              margin={{ left: 4, right: 8, top: 8, bottom: 4 }}
+              margin={{ left: 4, right: 8, top: 28, bottom: 4 }}
             >
               <CartesianGrid vertical={false} />
               <XAxis
@@ -386,12 +473,76 @@ export function ProfileDashboardsView({
               />
               <ChartTooltip
                 cursor={false}
-                content={<ChartTooltipContent hideLabel nameKey="type" />}
+                content={<ChartTooltipContent hideLabel />}
               />
-              <Bar dataKey="places" radius={6}>
-                {typeData.map((row) => (
-                  <Cell key={row.type} fill={row.fill} />
-                ))}
+              <Bar
+                dataKey="places"
+                fill="var(--color-places)"
+                radius={8}
+              >
+                <LabelList
+                  position="top"
+                  offset={12}
+                  className="fill-text"
+                  fontSize={12}
+                />
+              </Bar>
+            </BarChart>
+          </ChartContainer>
+        )}
+      </ChartCard>
+
+      <ChartCard
+        title={t("profile.dashboard.monthsTitle")}
+        description={t("profile.dashboard.monthsDesc")}
+      >
+        {monthData.length === 0 ? (
+          <EmptyChartHint />
+        ) : (
+          <ChartContainer
+            config={monthConfig}
+            className="aspect-auto w-full"
+            style={{ height: monthChartHeight }}
+          >
+            <BarChart
+              accessibilityLayer
+              data={monthData}
+              layout="vertical"
+              margin={{ left: 0, right: 16, top: 4, bottom: 4 }}
+            >
+              <CartesianGrid horizontal={false} />
+              <YAxis
+                dataKey="month"
+                type="category"
+                tickLine={false}
+                tickMargin={10}
+                axisLine={false}
+                hide
+              />
+              <XAxis dataKey="places" type="number" hide />
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent indicator="line" />}
+              />
+              <Bar
+                dataKey="places"
+                fill="var(--color-places)"
+                radius={4}
+              >
+                <LabelList
+                  dataKey="month"
+                  position="insideLeft"
+                  offset={8}
+                  className="fill-(--color-label)"
+                  fontSize={12}
+                />
+                <LabelList
+                  dataKey="places"
+                  position="right"
+                  offset={8}
+                  className="fill-text"
+                  fontSize={12}
+                />
               </Bar>
             </BarChart>
           </ChartContainer>

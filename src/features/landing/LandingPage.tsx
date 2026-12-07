@@ -2,22 +2,21 @@
 
 import { LandingNav } from "./LandingNav";
 import { LandingFooter } from "./LandingFooter";
+import { LandingScrollCtaPopup } from "./LandingScrollCtaPopup";
 import { HeroSection } from "./sections/HeroSection";
-import { MagicSection } from "./sections/MagicSection";
-import { MapSection } from "./sections/MapSection";
-import { ExploreSection } from "./sections/ExploreSection";
-import { TripPlannerSection } from "./sections/TripPlannerSection";
+import { ProblemsSection } from "./sections/ProblemsSection";
+import { SolutionSection } from "./sections/SolutionSection";
+import { FeaturesSection } from "./sections/FeaturesSection";
 import { PricingSection } from "./sections/PricingSection";
-import { FinalCtaSection } from "./sections/FinalCtaSection";
 import { CookieSettings } from "@/features/cookies";
 
 /**
- * Public marketing landing — visual-first travel product story.
- * Hero → Magic → Map → Explore → Trip Planner → Pricing → Final CTA.
+ * Public marketing landing — problems → solution → features → pricing.
+ * Colors: cool gray surfaces + blue marketing accent (see globals landing tokens).
  */
 export function LandingPage() {
   return (
-    <div className="min-h-full bg-background text-text">
+    <div className="min-h-full bg-landing-surface text-text">
       <meta
         name="impact-site-verification"
         {...{ value: "a1382dd1-7347-4032-931b-fcea8b545d8b" }}
@@ -25,14 +24,13 @@ export function LandingPage() {
       <LandingNav />
       <main>
         <HeroSection />
-        <MagicSection />
-        <MapSection />
-        <ExploreSection />
-        <TripPlannerSection />
+        <ProblemsSection />
+        <SolutionSection />
+        <FeaturesSection />
         <PricingSection />
-        <FinalCtaSection />
       </main>
       <LandingFooter />
+      <LandingScrollCtaPopup />
       <CookieSettings />
     </div>
   );

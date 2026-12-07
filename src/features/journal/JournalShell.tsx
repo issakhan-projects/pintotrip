@@ -7,7 +7,7 @@ import { cx } from "@/lib/utils";
 const NAV_LINKS = [
   { href: "/", label: "Destinations" },
   { href: "/journal", label: "Journal" },
-  { href: "/#how-it-works", label: "About" },
+  { href: "/#solution", label: "About" },
 ] as const;
 
 type JournalShellProps = {
@@ -28,7 +28,7 @@ export function JournalShell({ children, className }: JournalShellProps) {
             className="inline-flex items-center gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <Image
-              src="/icon.svg"
+              src="/icon.png"
               alt=""
               width={26}
               height={26}

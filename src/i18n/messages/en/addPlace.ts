@@ -73,6 +73,23 @@ export const addPlace = {
     verifying: "Verifying when needed…",
   },
   analyzingHint: "This usually takes a moment.",
+  background: {
+    continueBrowsing: "Continue browsing",
+    continueHint:
+      "You can close this and keep using the app — we’ll notify you when it’s ready.",
+    minimizeAria: "Continue browsing in the background",
+    analyzingTitle: "Finding location…",
+    analyzingBody:
+      "Keep exploring — we’ll notify you when analysis finishes.",
+    readyTitle: "Place analysis ready",
+    readyBodyFound: "We found “{title}”. Tap to review and save.",
+    readyBodyNotFound: "We couldn’t identify this place. Tap to review.",
+    errorTitle: "Place analysis failed",
+    errorBody: "Something went wrong. Tap to see details.",
+    open: "Open",
+    review: "Review",
+    dismissAria: "Dismiss",
+  },
   couldNotIdentify: "We couldn't identify this place.",
   tryAnotherPhoto: "Try another photo",
   backToOptions: "Back to options",

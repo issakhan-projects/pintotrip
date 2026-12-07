@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Button, ConfirmModal, TextInput } from "@/components/ui";
 import { useI18n, type TranslateFn } from "@/i18n";
 import {
   Check,
+  ChevronDown,
   ChevronRight,
   Coins,
   ImageIcon,
@@ -16,11 +18,14 @@ import {
   MapPin,
   Save,
   Search,
+  Sparkles,
+  X,
 } from "lucide-react";
 import { Timestamp } from "firebase/firestore";
 import { Sheet } from "@/components/ui/Sheet";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { findPlace } from "@/services/functions";
+import { enableWebPush } from "@/services/fcmTokens";
 import { uploadLocationDraftImage } from "@/services/storage";
 import {
   assertCanAddLocation,
@@ -78,6 +83,8 @@ const ENABLE_ADD_PLACE_NAME_SEARCH = false;
 interface AddPlaceSheetProps {
   open: boolean;
   onClose: () => void;
+  /** Re-open the sheet when a background analysis banner is tapped. */
+  onRequestOpen?: () => void;
   userId: string;
   onSaved: () => void;
   /** Google Maps name search — gated by canUsePlaceNameSearch (Free off). */
@@ -104,6 +111,7 @@ const ANALYZE_MESSAGE_KEYS = [
 export function AddPlaceSheet({
   open,
   onClose,
+  onRequestOpen,
   userId,
   onSaved,
   isPro = false,
@@ -134,28 +142,60 @@ export function AddPlaceSheet({
   const [manualCity, setManualCity] = useState("");
   const [manualCountry, setManualCountry] = useState("");
   const [manualNote, setManualNote] = useState("");
+  /** Sheet rolled up while analyze runs / result waits for review. */
+  const [backgroundMode, setBackgroundMode] = useState(false);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [portalReady, setPortalReady] = useState(false);
+
+  const openRef = useRef(open);
+  openRef.current = open;
+  const stepRef = useRef(step);
+  stepRef.current = step;
+
+  function clearAddPlaceState() {
+    setStep("menu");
+    setJpegDataUrl(null);
+    setJpegBlob(null);
+    setPreviewUrl(null);
+    setPreparingPhoto(false);
+    setLink("");
+    setImageUrl(null);
+    setResult(null);
+    setError(null);
+    setSaving(false);
+    setSearchQuery("");
+    setSearchResults([]);
+    setSearching(false);
+    setSelectedPlace(null);
+    setManualTitle("");
+    setManualCity("");
+    setManualCountry("");
+    setManualNote("");
+    setBackgroundMode(false);
+    setBannerDismissed(false);
+  }
 
   useEffect(() => {
-    if (!open) {
-      setStep("menu");
-      setJpegDataUrl(null);
-      setJpegBlob(null);
-      setPreviewUrl(null);
-      setPreparingPhoto(false);
-      setLink("");
-      setImageUrl(null);
-      setResult(null);
-      setError(null);
-      setSaving(false);
-      setSearchQuery("");
-      setSearchResults([]);
-      setSearching(false);
-      setSelectedPlace(null);
-      setManualTitle("");
-      setManualCity("");
-      setManualCountry("");
-      setManualNote("");
+    setPortalReady(true);
+  }, []);
+
+  // Preserve in-flight / ready AI jobs when the sheet is rolled up so the user
+  // can browse other tabs; only wipe draft form steps.
+  useEffect(() => {
+    if (open) {
+      setBackgroundMode(false);
+      return;
     }
+    const current = stepRef.current;
+    if (
+      current === "analyzing" ||
+      current === "result" ||
+      current === "error"
+    ) {
+      setBackgroundMode(true);
+      return;
+    }
+    clearAddPlaceState();
   }, [open]);
 
   // Name search temporarily disabled — never stay on Places-backed steps.
@@ -207,7 +247,62 @@ export function AddPlaceSheet({
   }, [step]);
 
   function handleClose() {
+    const current = stepRef.current;
+    if (
+      current === "analyzing" ||
+      current === "result" ||
+      current === "error"
+    ) {
+      setBackgroundMode(true);
+      setBannerDismissed(false);
+      if (current === "analyzing") {
+        // Prompt for OS notifications so ready alerts can show outside the sheet.
+        void enableWebPush(userId);
+      }
+    }
     onClose();
+  }
+
+  function handleContinueBrowsing() {
+    setBackgroundMode(true);
+    setBannerDismissed(false);
+    void enableWebPush(userId);
+    onClose();
+  }
+
+  function handleOpenFromBanner() {
+    setBannerDismissed(false);
+    setBackgroundMode(false);
+    onRequestOpen?.();
+  }
+
+  function handleDismissBanner() {
+    setBannerDismissed(true);
+    if (stepRef.current === "analyzing") {
+      // Keep the job running; only hide the chip until it finishes.
+      return;
+    }
+    clearAddPlaceState();
+  }
+
+  function notifyAnalysisFinished(params: {
+    title: string;
+    body: string;
+  }) {
+    if (typeof window === "undefined") return;
+    if (
+      typeof Notification !== "undefined" &&
+      Notification.permission === "granted"
+    ) {
+      try {
+        new Notification(params.title, {
+          body: params.body,
+          tag: "find-place-ready",
+        });
+      } catch {
+        // Some browsers reject Notification construction even after grant.
+      }
+    }
   }
 
   async function onPickFile(next: File | null) {
@@ -239,6 +334,7 @@ export function AddPlaceSheet({
   ) {
     setError(null);
     setMessageIndex(0);
+    setBannerDismissed(false);
     try {
       await assertCanAddLocation(userId);
       setStep("analyzing");
@@ -246,10 +342,27 @@ export function AddPlaceSheet({
       const data = await findPlace({ ...request, language });
       setResult(data);
       setStep("result");
+      if (!openRef.current) {
+        setBackgroundMode(true);
+        setBannerDismissed(false);
+        const title = t("addPlace.background.readyTitle");
+        const body = data.identified
+          ? t("addPlace.background.readyBodyFound", { title: data.title })
+          : t("addPlace.background.readyBodyNotFound");
+        notifyAnalysisFinished({ title, body });
+      }
     } catch (err) {
       const message = parseAnalyzeError(t, err);
       setError(message);
       setStep("error");
+      if (!openRef.current) {
+        setBackgroundMode(true);
+        setBannerDismissed(false);
+        notifyAnalysisFinished({
+          title: t("addPlace.background.errorTitle"),
+          body: t("addPlace.background.errorBody"),
+        });
+      }
     }
   }
 
@@ -413,7 +526,8 @@ export function AddPlaceSheet({
         onMoveMapToDetected?.({ lat: result.lat, lon: result.lon });
       }
       onSaved();
-      handleClose();
+      clearAddPlaceState();
+      onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : t("addPlace.saveFailed"));
       setStep("error");
@@ -537,13 +651,21 @@ export function AddPlaceSheet({
         });
       }
       onSaved();
-      handleClose();
+      clearAddPlaceState();
+      onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : t("addPlace.saveFailed"));
     } finally {
       setSaving(false);
     }
   }
+
+  const showBackgroundBanner =
+    portalReady &&
+    !open &&
+    backgroundMode &&
+    !bannerDismissed &&
+    (step === "analyzing" || step === "result" || step === "error");
 
   const title =
     step === "menu"
@@ -565,7 +687,25 @@ export function AddPlaceSheet({
                   : t("addPlace.title.notIdentified");
 
   return (
-    <Sheet open={open} onClose={handleClose} title={title} size="lg">
+    <>
+    <Sheet
+      open={open}
+      onClose={handleClose}
+      title={title}
+      size="lg"
+      actions={
+        step === "analyzing" ? (
+          <button
+            type="button"
+            aria-label={t("addPlace.background.minimizeAria")}
+            onClick={handleContinueBrowsing}
+            className="rounded-lg p-1.5 text-text-secondary transition-colors hover:bg-surface hover:text-text"
+          >
+            <ChevronDown className="h-5 w-5" aria-hidden />
+          </button>
+        ) : null
+      }
+    >
       {step === "menu" ? (
         <div className="flex flex-col gap-3">
           <p className="text-sm text-text-secondary">
@@ -779,6 +919,19 @@ export function AddPlaceSheet({
             {t(ANALYZE_MESSAGE_KEYS[messageIndex])}
           </p>
           <p className="text-sm text-text-muted">{t("addPlace.analyzingHint")}</p>
+          <div className="mt-2 w-full max-w-sm rounded-xl border border-primary/15 bg-primary-tint px-3 py-3 text-left">
+            <p className="text-sm text-primary">
+              {t("addPlace.background.continueHint")}
+            </p>
+            <Button
+              variant="secondary"
+              icon={ChevronDown}
+              onClick={handleContinueBrowsing}
+              className="btn-secondary mt-3 w-full"
+            >
+              {t("addPlace.background.continueBrowsing")}
+            </Button>
+          </div>
         </div>
       ) : null}
 
@@ -937,6 +1090,107 @@ export function AddPlaceSheet({
         </div>
       ) : null}
     </Sheet>
+
+    {showBackgroundBanner
+      ? createPortal(
+          <AddPlaceBackgroundBanner
+            step={step === "analyzing" || step === "result" || step === "error" ? step : "analyzing"}
+            result={result}
+            error={error}
+            onOpen={handleOpenFromBanner}
+            onDismiss={handleDismissBanner}
+          />,
+          document.body
+        )
+      : null}
+    </>
+  );
+}
+
+function AddPlaceBackgroundBanner({
+  step,
+  result,
+  error,
+  onOpen,
+  onDismiss,
+}: {
+  step: "analyzing" | "result" | "error";
+  result: AnalyzeLocationResult | null;
+  error: string | null;
+  onOpen: () => void;
+  onDismiss: () => void;
+}) {
+  const { t } = useI18n();
+
+  const isBusy = step === "analyzing";
+  const isError = step === "error";
+  const title = isBusy
+    ? t("addPlace.background.analyzingTitle")
+    : isError
+      ? t("addPlace.background.errorTitle")
+      : t("addPlace.background.readyTitle");
+  const body = isBusy
+    ? t("addPlace.background.analyzingBody")
+    : isError
+      ? error?.trim() || t("addPlace.background.errorBody")
+      : result?.identified
+        ? t("addPlace.background.readyBodyFound", { title: result.title })
+        : t("addPlace.background.readyBodyNotFound");
+  const actionLabel = isBusy
+    ? t("addPlace.background.open")
+    : t("addPlace.background.review");
+
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-14 z-[60] flex justify-center px-4 md:top-16">
+      <div
+        role="status"
+        className={cx(
+          "pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-2xl border p-3.5 shadow-lg",
+          isError
+            ? "border-error/25 bg-error-background"
+            : "border-border bg-surface-elevated"
+        )}
+      >
+        <button
+          type="button"
+          onClick={onOpen}
+          className="min-w-0 flex-1 text-left"
+        >
+          <p
+            className={cx(
+              "inline-flex items-center gap-2 text-sm font-semibold",
+              isError ? "text-error" : "text-text"
+            )}
+          >
+            {isBusy ? (
+              <Loader2 className="h-4 w-4 animate-spin text-primary" />
+            ) : isError ? null : (
+              <Sparkles className="h-4 w-4 text-primary" />
+            )}
+            {title}
+          </p>
+          <p
+            className={cx(
+              "mt-0.5 text-xs leading-snug",
+              isError ? "text-error/90" : "text-text-secondary"
+            )}
+          >
+            {body}
+          </p>
+          <span className="mt-2 inline-flex text-xs font-semibold text-primary">
+            {actionLabel}
+          </span>
+        </button>
+        <button
+          type="button"
+          aria-label={t("addPlace.background.dismissAria")}
+          onClick={onDismiss}
+          className="shrink-0 rounded-lg p-1 text-text-muted hover:bg-surface hover:text-text"
+        >
+          <X className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
+    </div>
   );
 }
 

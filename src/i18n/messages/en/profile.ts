@@ -47,7 +47,7 @@ export const profile = {
   },
   dashboard: {
     emptyTitle: "No places to chart yet",
-    emptyBody: "Save places to your map to see countries, types, and status.",
+    emptyBody: "Save places to your map to see countries, types, months, and status.",
     noData: "Nothing to show for this chart yet.",
     places: "Places",
     uncategorized: "Uncategorized",
@@ -55,6 +55,8 @@ export const profile = {
     countriesDesc: "Saved places by country",
     typesTitle: "Place types",
     typesDesc: "Beach, viewpoint, food, and more",
+    monthsTitle: "By month",
+    monthsDesc: "Places saved each month",
     statusTitle: "Visit status",
     statusDesc: "Visited, planned, and want to visit",
   },

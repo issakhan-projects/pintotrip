@@ -32,8 +32,8 @@ const googleSiteVerification =
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#42005E" },
-    { media: "(prefers-color-scheme: dark)", color: "#42005E" },
+    { media: "(prefers-color-scheme: light)", color: "#1447e6" },
+    { media: "(prefers-color-scheme: dark)", color: "#1447e6" },
   ],
   colorScheme: "light",
   width: "device-width",
@@ -88,7 +88,6 @@ export const metadata: Metadata = {
     : {}),
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
       { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
       { url: "/icon.png", type: "image/png", sizes: "1024x1024" },

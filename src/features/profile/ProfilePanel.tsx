@@ -47,10 +47,7 @@ import {
 import { LegalContent, LegalLinks } from "@/features/profile/LegalLinks";
 import { SupportView } from "@/features/profile/SupportView";
 import { InviteFriendsSheet } from "@/features/referral";
-import { LanguageMenu } from "@/components/LanguageMenu";
 import { useI18n } from "@/i18n";
-import type { UiLocaleCode } from "@/i18n/locales";
-import { updateUserProfile } from "@/services/users";
 import { REFERRAL_REWARD_AI_CREDITS } from "@/types/credits";
 
 type ProfileView =
@@ -95,26 +92,6 @@ export function ProfilePanel({
   const [view, setView] = useState<ProfileView>("home");
   const [inviteOpen, setInviteOpen] = useState(false);
   const trackedUnlocksRef = useRef<Set<string>>(new Set());
-
-  async function persistLocale(code: UiLocaleCode) {
-    if (!profile) return;
-    try {
-      await updateUserProfile(user.uid, {
-        preferences: {
-          emailSubscription: profile.preferences?.emailSubscription ?? true,
-          language: code,
-          timezone:
-            profile.preferences?.timezone ??
-            Intl.DateTimeFormat().resolvedOptions().timeZone,
-          temperatureUnit: profile.preferences?.temperatureUnit ?? "celsius",
-          distanceUnit: profile.preferences?.distanceUnit ?? "km",
-          timeFormat: profile.preferences?.timeFormat ?? "24h",
-        },
-      });
-    } catch {
-      // Locale already applied in UI; profile sync can retry later.
-    }
-  }
 
   const stats = useMemo(() => computePlaceStats(locations), [locations]);
   const visitedLocations = useMemo(
@@ -369,22 +346,16 @@ export function ProfilePanel({
                         </p>
                       ) : null}
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <LanguageMenu
-                        variant="nav"
-                        onLocaleChange={(code) => void persistLocale(code)}
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openMenu("account", AnalyticsEvents.ACCOUNT_OPENED)
-                        }
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface hover:text-text"
-                      >
-                        <Pencil className="h-3 w-3" strokeWidth={2} aria-hidden />
-                        {t("profile.edit")}
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openMenu("account", AnalyticsEvents.ACCOUNT_OPENED)
+                      }
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface hover:text-text"
+                    >
+                      <Pencil className="h-3 w-3" strokeWidth={2} aria-hidden />
+                      {t("profile.edit")}
+                    </button>
                   </div>
 
                   <div className="mt-4">
@@ -423,7 +394,7 @@ export function ProfilePanel({
                 <div className="flex shrink-0 items-center gap-1.5 text-text-secondary">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/icon.svg"
+                    src="/icon.png"
                     alt=""
                     width={16}
                     height={16}
@@ -540,15 +511,15 @@ export function ProfilePanel({
 const STAT_SEGMENTS = [
   {
     key: "countries" as const,
-    color: "#22C55E",
+    color: "var(--chart-2)",
   },
   {
     key: "places" as const,
-    color: "#7C3AED",
+    color: "var(--chart-3)",
   },
   {
     key: "visited" as const,
-    color: "#F59E0B",
+    color: "var(--chart-5)",
   },
 ];
 
@@ -572,7 +543,7 @@ function ProfileStatsBar({
   return (
     <div className="mt-4 space-y-3">
       <div
-        className="flex h-3 w-full gap-1 overflow-hidden"
+        className="flex h-4 w-full gap-1 overflow-hidden rounded-full bg-surface"
         role="img"
         aria-label={`${labels.countries} ${countries}, ${labels.places} ${places}, ${labels.visited} ${visited}`}
       >
@@ -586,7 +557,7 @@ function ProfileStatsBar({
                   type="button"
                   title={`${labels[key]}: ${value}`}
                   onClick={() => onSelect(key)}
-                  className="h-full min-w-2 rounded-full transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                  className="h-full min-w-2.5 rounded-full transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                   style={{
                     flexGrow: value,
                     flexBasis: 0,
@@ -595,9 +566,7 @@ function ProfileStatsBar({
                 />
               );
             })
-          : (
-            <div className="h-full w-full rounded-full bg-surface" />
-          )}
+          : null}
       </div>
 
       <ul className="flex flex-wrap gap-x-4 gap-y-2">

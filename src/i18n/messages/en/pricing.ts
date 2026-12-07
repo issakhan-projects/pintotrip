@@ -46,7 +46,7 @@ export const pricing = {
     },
     afterPay: {
       q: "What happens after I pay?",
-      a: "Checkout closes and a confirmation appears on this page. Access unlocks once Paddle confirms the payment (usually within a few seconds).",
+      a: "Checkout closes and a confirmation appears on this page. Access unlocks once Paddle confirms the payment — usually within 2–3 minutes.",
     },
     whatAreCredits: {
       q: "What are AI credits?",
@@ -131,9 +131,9 @@ export const pricing = {
   subscribe: {
     fulfillTitle: "Activating your plan",
     fulfillWait:
-      "Payment received. Unlocking access when Paddle confirms the purchase.",
+      "Payment received. Your payment is being processed — access usually unlocks within 2–3 minutes.",
     fulfillError:
-      "Payment succeeded, but your plan is not active yet. It updates after Paddle’s webhook confirms the sale — refresh in a moment.",
+      "Payment succeeded, but your plan is not active yet. Processing can take 2–3 minutes — refresh this page in a moment.",
     successTitle: "You're on {plan}",
     successTitleFallback: "Subscription active",
     successBody: "Your subscription is active. Open the map and start planning.",
@@ -153,9 +153,12 @@ export const pricing = {
     buyAria: "Buy {n} AI credits",
     fallbackPrice: "Showing USD list price until Paddle preview loads.",
     fulfillTitle: "Adding your credits",
-    fulfillWait: "Payment received. Credits are added when Paddle confirms the purchase.",
-    fulfillError: "Payment succeeded, but credits are not on your balance yet. They appear after Paddle’s webhook confirms the sale.",
-    fulfillMissingTxn: "Payment succeeded. Credits will appear after Paddle confirms the purchase.",
+    fulfillWait:
+      "Payment received. Your payment is being processed — credits usually appear within 2–3 minutes.",
+    fulfillError:
+      "Payment succeeded, but credits are not on your balance yet. Processing can take 2–3 minutes — refresh this page in a moment.",
+    fulfillMissingTxn:
+      "Payment succeeded. Your payment is being processed — credits usually appear within 2–3 minutes.",
     successTitle: "Credits added",
     successBody: "We added {n} AI credits. Your new balance is {balance}.",
     successDone: "Done",
@@ -174,7 +177,8 @@ export const pricing = {
     checking: "Checking…",
     remove: "Remove",
     estimatedTotal: "Estimated total",
-    accessNote: "Access starts after payment succeeds. You can cancel anytime from your account.",
+    accessNote:
+      "Access usually unlocks within 2–3 minutes after payment. You can cancel anytime from your account.",
     cancelAnytime: "Cancel anytime",
     securePayment: "Secure payment",
     openingPayment: "Opening payment…",

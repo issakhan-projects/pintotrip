@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import {
   EMAIL_NOT_VERIFIED_CODE,
+  sendPasswordReset,
   signInWithEmail,
   signUpWithEmail,
   signInWithGoogle,
@@ -26,14 +27,17 @@ import {
   shouldRetryReferral,
   syncPendingReferralFromSearchParams,
 } from "@/lib/referral";
+import { markWelcomeDiscountPending } from "@/lib/welcomeDiscount";
+import { WelcomeDiscountSheet } from "@/features/auth/WelcomeDiscountSheet";
 
-type AuthTab = "login" | "register";
+type AuthTab = "login" | "register" | "forgot";
 
 function authErrorMessage(error: unknown): string {
   if (error && typeof error === "object" && "code" in error) {
     const code = String((error as { code: string }).code);
     switch (code) {
       case "auth/invalid-email":
+      case "auth/missing-email":
         return "Enter a valid email address.";
       case "auth/user-not-found":
       case "auth/wrong-password":
@@ -47,6 +51,8 @@ function authErrorMessage(error: unknown): string {
         return "Password must be at least 6 characters.";
       case EMAIL_NOT_VERIFIED_CODE:
         return "Please verify your email before signing in. Check your inbox for the link.";
+      case "auth/too-many-requests":
+        return "Too many attempts. Please wait a moment and try again.";
       case "auth/operation-not-allowed":
         return "This sign-in method is not enabled in Firebase Auth. Enable Email/Password and Google in the Firebase Console.";
       case "auth/unauthorized-domain":
@@ -88,20 +94,6 @@ function GoogleIcon({ className }: { className?: string }) {
   );
 }
 
-const TRUST_ITEMS = [
-  {
-    icon: Shield,
-    label: "Your data is safe and secure",
-  },
-  {
-    icon: Users,
-    label: "Join a global community",
-  },
-  {
-    icon: Heart,
-    label: "More places. A brighter you.",
-  },
-] as const;
 
 const inputClassName =
   "w-full rounded-xl border border-border bg-background py-2.5 pl-10 pr-3 text-base text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/20";
@@ -131,6 +123,7 @@ export function AuthTabs() {
   const [success, setSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [inviteHint, setInviteHint] = useState<string | null>(null);
+  const [welcomeDiscountOpen, setWelcomeDiscountOpen] = useState(false);
 
   useEffect(() => {
     const pending = syncPendingReferralFromSearchParams(searchParams);
@@ -147,6 +140,12 @@ export function AuthTabs() {
     }
   }, [searchParams]);
 
+  function goToTab(next: AuthTab) {
+    setTab(next);
+    setError(null);
+    setSuccess(null);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
@@ -154,7 +153,12 @@ export function AuthTabs() {
     setSubmitting(true);
 
     try {
-      if (tab === "login") {
+      if (tab === "forgot") {
+        await sendPasswordReset(email);
+        setSuccess(
+          "If an account exists for that email, we sent a password reset link. Check your inbox."
+        );
+      } else if (tab === "login") {
         const credential = await signInWithEmail({ email, password });
         identifyUser(credential.user.uid, { email: credential.user.email });
         trackEvent(AnalyticsEvents.LOGIN, { method: "email" });
@@ -181,6 +185,7 @@ export function AuthTabs() {
         setSuccess(
           "Account created. Check your email for a verification link, then sign in."
         );
+        setWelcomeDiscountOpen(true);
       }
     } catch (err) {
       setError(authErrorMessage(err));
@@ -210,6 +215,7 @@ export function AuthTabs() {
         if (peekPendingReferral()) {
           markReferralAwaitOnboarding();
         }
+        markWelcomeDiscountPending();
       } else {
         trackEvent(AnalyticsEvents.LOGIN, { method: "google" });
         if (peekPendingReferral() && shouldRetryReferral()) {
@@ -226,18 +232,22 @@ export function AuthTabs() {
     }
   }
 
+  const isForgot = tab === "forgot";
+
   return (
     <div className="w-full max-w-md rounded-2xl border border-border bg-surface-elevated p-6 shadow-sm sm:p-8">
       <div className="text-center">
         <h1 className="text-2xl font-semibold tracking-tight text-text">
-          Welcome to PinToTrip
+          {isForgot ? "Reset your password" : "Welcome to PinToTrip"}
         </h1>
         <p className="mt-1.5 text-sm text-text-secondary">
-          Sign in to your account or create a new one
+          {isForgot
+            ? "Enter your email and we'll send you a reset link."
+            : "Sign in to your account or create a new one"}
         </p>
       </div>
 
-      {inviteHint ? (
+      {inviteHint && !isForgot ? (
         <p
           className="mt-4 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm text-text"
           role="status"
@@ -246,61 +256,60 @@ export function AuthTabs() {
         </p>
       ) : null}
 
-      <div
-        role="tablist"
-        aria-label="Authentication"
-        className="mt-6 grid grid-cols-2 rounded-full bg-surface p-1"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "login"}
-          onClick={() => {
-            setTab("login");
-            setError(null);
-          }}
-          className={`rounded-full py-2 text-sm font-medium transition-all ${
-            tab === "login"
-              ? "bg-background text-text shadow-sm"
-              : "text-text-secondary hover:text-text"
-          }`}
-        >
-          Log in
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "register"}
-          onClick={() => {
-            setTab("register");
-            setError(null);
-            setSuccess(null);
-          }}
-          className={`rounded-full py-2 text-sm font-medium transition-all ${
-            tab === "register"
-              ? "bg-background text-text shadow-sm"
-              : "text-text-secondary hover:text-text"
-          }`}
-        >
-          Register
-        </button>
-      </div>
+      {!isForgot ? (
+        <>
+          <div
+            role="tablist"
+            aria-label="Authentication"
+            className="mt-6 grid grid-cols-2 rounded-full bg-surface p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "login"}
+              onClick={() => goToTab("login")}
+              className={`rounded-full py-2 text-sm font-medium transition-all ${
+                tab === "login"
+                  ? "bg-background text-text shadow-sm"
+                  : "text-text-secondary hover:text-text"
+              }`}
+            >
+              Log in
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "register"}
+              onClick={() => goToTab("register")}
+              className={`rounded-full py-2 text-sm font-medium transition-all ${
+                tab === "register"
+                  ? "bg-background text-text shadow-sm"
+                  : "text-text-secondary hover:text-text"
+              }`}
+            >
+              Register
+            </button>
+          </div>
 
-      <button
-        type="button"
-        onClick={handleGoogle}
-        disabled={submitting}
-        className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-text transition-colors hover:bg-surface disabled:opacity-50"
-      >
-        <GoogleIcon className="h-5 w-5" />
-        Continue with Google
-      </button>
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={submitting}
+            className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-text transition-colors hover:bg-surface disabled:opacity-50"
+          >
+            <GoogleIcon className="h-5 w-5" />
+            Continue with Google
+          </button>
 
-      <div className="my-5 flex items-center gap-3 text-xs text-text-muted">
-        <div className="h-px flex-1 bg-border" />
-        <span>or</span>
-        <div className="h-px flex-1 bg-border" />
-      </div>
+          <div className="my-5 flex items-center gap-3 text-xs text-text-muted">
+            <div className="h-px flex-1 bg-border" />
+            <span>or</span>
+            <div className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      ) : (
+        <div className="mt-6" />
+      )}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {tab === "register" ? (
@@ -338,28 +347,30 @@ export function AuthTabs() {
           </span>
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium text-text">Password</span>
-          <span className="relative">
-            <Lock
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
-              aria-hidden
-            />
-            <input
-              type="password"
-              name="password"
-              autoComplete={
-                tab === "login" ? "current-password" : "new-password"
-              }
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={inputClassName}
-              placeholder="At least 6 characters"
-            />
-          </span>
-        </label>
+        {!isForgot ? (
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium text-text">Password</span>
+            <span className="relative">
+              <Lock
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
+                aria-hidden
+              />
+              <input
+                type="password"
+                name="password"
+                autoComplete={
+                  tab === "login" ? "current-password" : "new-password"
+                }
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={inputClassName}
+                placeholder="At least 6 characters"
+              />
+            </span>
+          </label>
+        ) : null}
 
         {error ? (
           <p className="text-sm text-error" role="alert">
@@ -381,7 +392,11 @@ export function AuthTabs() {
           disabled={submitting}
           className="btn-primary mt-1 h-11 w-full rounded-xl text-sm"
         >
-          {submitting ? "Please wait…" : "Continue"}
+          {submitting
+            ? "Please wait…"
+            : isForgot
+              ? "Send reset link"
+              : "Continue"}
           {!submitting ? (
             <ArrowRight className="h-4 w-4" aria-hidden />
           ) : null}
@@ -390,25 +405,32 @@ export function AuthTabs() {
 
       {tab === "login" ? (
         <p className="mt-4 text-center text-sm">
-          <span className="cursor-default text-text-secondary transition-colors hover:text-text">
+          <button
+            type="button"
+            onClick={() => goToTab("forgot")}
+            className="text-text-secondary transition-colors hover:text-text"
+          >
             Forgot your password?
-          </span>
+          </button>
         </p>
       ) : null}
 
-      <div className="mt-8 grid grid-cols-3 gap-3 border-t border-divider pt-5">
-        {TRUST_ITEMS.map(({ icon: Icon, label }) => (
-          <div
-            key={label}
-            className="flex flex-col items-center gap-2 text-center"
+      {isForgot ? (
+        <p className="mt-4 text-center text-sm">
+          <button
+            type="button"
+            onClick={() => goToTab("login")}
+            className="text-text-secondary transition-colors hover:text-text"
           >
-            <Icon className="h-4 w-4 text-text-muted" aria-hidden />
-            <p className="text-[10px] leading-snug text-text-muted sm:text-[11px]">
-              {label}
-            </p>
-          </div>
-        ))}
-      </div>
+            Back to log in
+          </button>
+        </p>
+      ) : null}
+
+      <WelcomeDiscountSheet
+        open={welcomeDiscountOpen}
+        onClose={() => setWelcomeDiscountOpen(false)}
+      />
     </div>
   );
 }

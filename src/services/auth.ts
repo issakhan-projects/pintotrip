@@ -4,6 +4,7 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signOut,
   onAuthStateChanged,
   updateProfile,
@@ -173,6 +174,27 @@ export async function signInWithGoogle(): Promise<UserCredential> {
   backfillLocationLater(credential.user, locationPromise);
 
   return credential;
+}
+
+/**
+ * Sends a Firebase password-reset email.
+ * Does not reveal whether the account exists (treats user-not-found as success).
+ */
+export async function sendPasswordReset(email: string): Promise<void> {
+  const trimmed = email.trim();
+  try {
+    await sendPasswordResetEmail(getFirebaseAuth(), trimmed);
+  } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      String((error as { code: string }).code) === "auth/user-not-found"
+    ) {
+      return;
+    }
+    throw error;
+  }
 }
 
 export async function logout(): Promise<void> {

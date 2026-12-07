@@ -14,12 +14,10 @@ export function LandingNav() {
   const [open, setOpen] = useState(false);
 
   const navLinks = [
-    { href: "#explore", label: t("landing.nav.explore") },
-    { href: "#trip-planner", label: t("landing.nav.tripPlanner") },
-    { href: "#how-it-works", label: t("landing.nav.howItWorks") },
+    { href: "#problems", label: t("landing.nav.problems") },
+    { href: "#solution", label: t("landing.nav.solution") },
+    { href: "#features", label: t("landing.nav.features") },
     { href: "#pricing", label: t("landing.nav.pricing") },
-    // TODO: re-enable when journal section is improved
-    // { href: "/journal", label: t("landing.nav.journal") },
   ] as const;
 
   useEffect(() => {
@@ -50,14 +48,16 @@ export function LandingNav() {
           href="/"
           className="flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          <Image
-            src="/icon.svg"
-            alt=""
-            width={26}
-            height={26}
-            className="h-7 w-7"
-            priority
-          />
+          <span className="inline-flex h-7 w-7 overflow-hidden rounded-full">
+            <Image
+              src="/icon.png"
+              alt=""
+              width={28}
+              height={28}
+              className="h-7 w-7 object-cover"
+              priority
+            />
+          </span>
           <span className="font-[family-name:var(--font-lobster)] font-normal tracking-wide text-xl text-accent">
             PinToTrip
           </span>
@@ -94,7 +94,7 @@ export function LandingNav() {
             >
               {t("landing.nav.logIn")}
             </Link>
-            <Link href="/login" className="btn-primary ml-1 h-9 px-4">
+            <Link href="/login" className="btn-landing ml-1 h-9 px-4">
               {t("landing.nav.startForFree")}
             </Link>
           </div>
@@ -150,7 +150,7 @@ export function LandingNav() {
             <Link
               href="/login"
               onClick={() => setOpen(false)}
-              className="btn-primary mt-2 w-full"
+              className="btn-landing mt-2 w-full"
             >
               {t("landing.nav.startForFree")}
             </Link>

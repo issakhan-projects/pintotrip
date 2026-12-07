@@ -7,32 +7,32 @@
    ============================================================================= */
 
 :root {
-  /* 1. Brand / Primary — deep plum #42005E */
-  --color-primary: #42005E;
-  --color-primary-hover: #2E0045;
-  --color-primary-light: #7A3D9E;
-  --color-primary-tint: #F6F0F9;
+  /* 1. Brand / Primary — shadcn blue theme */
+  --color-primary: oklch(0.488 0.243 264.38); /* #1447e6 */
+  --color-primary-hover: oklch(0.424 0.199 265.64); /* #193cb8 */
+  --color-primary-light: oklch(0.623 0.214 259.82); /* #2b7fff */
+  --color-primary-tint: oklch(0.95 0.02 254.6); /* soft blue wash */
 
-  /* 2. Backgrounds — cool plum undertone */
-  --color-background: #ffffff;
-  --color-surface: #F8F6F9;
-  --color-surface-elevated: #ffffff;
+  /* 2. Backgrounds — shadcn neutral */
+  --color-background: oklch(1 0 0);
+  --color-surface: oklch(0.97 0 0); /* #f5f5f5 */
+  --color-surface-elevated: oklch(1 0 0);
 
   /* 3. Typography */
-  --color-text: #111827;
-  --color-text-secondary: #6b7280;
-  --color-text-muted: #9ca3af;
+  --color-text: oklch(0.145 0 0);
+  --color-text-secondary: oklch(0.556 0 0);
+  --color-text-muted: oklch(0.708 0 0);
 
   /* 4. Borders */
-  --color-border: #E8E4EC;
-  --color-divider: #F0ECF2;
+  --color-border: oklch(0.922 0 0); /* #e5e5e5 */
+  --color-divider: oklch(0.97 0 0);
 
   /* 5. Status */
   --color-success: #15803d;
   --color-success-background: #ecfdf5;
   --color-warning: #b45309;
   --color-warning-background: #fffbeb;
-  --color-error: #b91c1c;
+  --color-error: oklch(0.577 0.245 27.33);
   --color-error-background: #fef2f2;
 
   /* 6. Travel statuses */
@@ -40,20 +40,26 @@
   --color-want-to-visit-background: #fefce8;
   --color-planned: #b45309;
   --color-visited: #15803d;
-  --color-cancelled: #b91c1c;
+  --color-cancelled: oklch(0.577 0.245 27.33);
 
-  /* 7. Semantic aliases */
+  /* 7. Landing marketing — aliases of brand primary */
+  --color-landing-accent: var(--color-primary);
+  --color-landing-accent-hover: var(--color-primary-hover);
+  --color-landing-accent-tint: var(--color-primary-tint);
+  --color-landing-surface: var(--color-surface);
+
+  /* 8. Semantic aliases */
   --color-bg: var(--color-background);
   --color-surface-default: var(--color-surface);
   --color-text-primary: var(--color-text);
   --color-accent: var(--color-primary);
 
-  /* 8. Charts (shadcn/ui + Recharts) */
-  --chart-1: #42005e;
-  --chart-2: #7a3d9e;
-  --chart-3: #0d9488;
-  --chart-4: #ca8a04;
-  --chart-5: #2563eb;
+  /* 9. Charts — shadcn blue theme */
+  --chart-1: oklch(0.809 0.105 251.81); /* #8ec5ff */
+  --chart-2: oklch(0.623 0.214 259.82); /* #2b7fff */
+  --chart-3: oklch(0.546 0.245 262.88); /* #155dfc */
+  --chart-4: oklch(0.488 0.243 264.38); /* #1447e6 */
+  --chart-5: oklch(0.424 0.199 265.64); /* #193cb8 */
 }
 
 @theme inline {
@@ -84,6 +90,15 @@
   --color-visited: var(--color-visited);
   --color-cancelled: var(--color-cancelled);
   --color-accent: var(--color-accent);
+  --color-landing-accent: var(--color-landing-accent);
+  --color-landing-accent-hover: var(--color-landing-accent-hover);
+  --color-landing-accent-tint: var(--color-landing-accent-tint);
+  --color-landing-surface: var(--color-landing-surface);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --font-sans: var(--font-montserrat);
   --font-display: var(--font-lobster);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -166,6 +181,31 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     hover:bg-primary-tint hover:text-primary
     active:scale-[0.98]
     focus:outline-none focus:ring-2 focus:ring-primary/30
+    disabled:pointer-events-none disabled:opacity-50;
+}
+
+/* Landing marketing CTAs — brand accent */
+@utility btn-landing {
+  @apply inline-flex items-center justify-center gap-2
+    h-11 px-4 text-[13px] font-medium
+    rounded-lg border border-transparent
+    bg-landing-accent text-white shadow-sm
+    transition-all duration-200
+    hover:bg-landing-accent-hover
+    active:scale-[0.98]
+    focus:outline-none focus:ring-2 focus:ring-landing-accent/30
+    disabled:pointer-events-none disabled:opacity-50;
+}
+
+@utility btn-landing-secondary {
+  @apply inline-flex items-center justify-center gap-2
+    h-11 px-4 text-[13px] font-medium
+    rounded-lg border border-border
+    bg-white text-text shadow-sm
+    transition-all duration-200
+    hover:border-landing-accent/40 hover:bg-landing-accent-tint hover:text-landing-accent
+    active:scale-[0.98]
+    focus:outline-none focus:ring-2 focus:ring-landing-accent/30
     disabled:pointer-events-none disabled:opacity-50;
 }
 
@@ -290,7 +330,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 }
 
 .splash-mark-icon {
-  filter: drop-shadow(0 8px 20px rgb(66 0 94 / 0.18));
+  filter: drop-shadow(0 8px 20px oklch(0.488 0.243 264.38 / 0.22));
 }
 
 .splash-mark-ring {

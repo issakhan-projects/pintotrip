@@ -15,20 +15,18 @@ import { HERO_FEATURE_KEYS, LANDING_IMAGES } from "../constants";
 const FEATURE_ICONS = [Camera, MapPinned, Info] as const;
 
 /**
- * Hero — copy left, travel photo + floating product cards right.
- * No phone mockup.
+ * Hero — copy left, illustration of traveler seeing an unknown place right.
  */
 export function HeroSection() {
   const { t } = useI18n();
   const demoCity = t("landing.demo.city");
   const demoCountry = t("landing.demo.country");
-  const demoPlace = `${demoCity}, ${demoCountry}`;
 
   return (
-    <section className="bg-background">
+    <section className="bg-landing-surface">
       <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:gap-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-12">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-landing-accent">
             {t("landing.hero.eyebrow")}
           </p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight text-text sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
@@ -39,11 +37,11 @@ export function HeroSection() {
           </p>
 
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <Link href="/login" className="btn-primary h-11 gap-2 px-5">
+            <Link href="/login" className="btn-landing h-11 gap-2 px-5">
               {t("landing.nav.startForFree")}
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
-            <a href="#how-it-works" className="btn-secondary h-11 gap-2 px-5">
+            <a href="#solution" className="btn-landing-secondary h-11 gap-2 px-5">
               <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
               {t("landing.hero.seeHow")}
             </a>
@@ -58,7 +56,7 @@ export function HeroSection() {
                   key={key}
                   className="flex items-center gap-3 text-sm text-text-secondary"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-tint text-primary">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-landing-accent-tint text-landing-accent">
                     <Icon className="h-4 w-4" aria-hidden />
                   </span>
                   {label}
@@ -68,54 +66,33 @@ export function HeroSection() {
           </ul>
         </div>
 
-        {/* Product visual — photo + floating UI, no phone */}
+        {/* Traveler sees a beautiful place — doesn’t know where it is */}
         <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-3xl sm:aspect-[5/6]">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] shadow-[0_8px_30px_rgba(15,23,42,0.08)] sm:aspect-[5/4]">
             <Image
-              src={LANDING_IMAGES.heroPetra}
-              alt="Al-Khazneh (The Treasury), Petra, Jordan"
+              src={LANDING_IMAGES.heroUnknownPlace}
+              alt=""
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
+              className="object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
           </div>
 
-          {/* Floating map card */}
-          <div className="absolute top-5 right-3 w-[46%] overflow-hidden rounded-2xl border border-white/60 bg-white/95 shadow-lg backdrop-blur sm:top-8 sm:right-5 sm:w-[42%]">
-            <div className="relative aspect-[5/4] bg-[#e8eef3]">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_40%_45%,#d4e4f0,transparent_60%)]" />
-              <div className="absolute left-1/2 top-[48%] -translate-x-1/2 -translate-y-full">
-                <MapPinned className="h-7 w-7 fill-planned text-planned drop-shadow" />
-              </div>
-              <p className="absolute bottom-2 left-2 right-2 truncate rounded-md bg-white/90 px-2 py-1 text-[10px] font-semibold text-text shadow-sm">
-                {demoPlace}
-              </p>
-            </div>
-          </div>
-
-          {/* Floating place card */}
-          <div className="absolute bottom-5 left-3 right-3 rounded-2xl border border-white/70 bg-white p-3.5 shadow-xl sm:bottom-8 sm:left-5 sm:right-auto sm:w-[58%]">
+          <div className="absolute bottom-4 left-4 right-4 rounded-2xl border border-white/70 bg-white/95 p-3.5 shadow-xl backdrop-blur sm:bottom-6 sm:left-6 sm:right-auto sm:w-[58%]">
             <div className="flex gap-3">
-              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-                <Image
-                  src={LANDING_IMAGES.petra}
-                  alt=""
-                  fill
-                  className="object-cover"
-                  sizes="56px"
-                />
-              </div>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-landing-accent-tint text-landing-accent">
+                <MapPinned className="h-5 w-5" aria-hidden />
+              </span>
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-primary">
-                  {demoPlace}
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-landing-accent">
+                  {t("landing.hero.unknownPlace")}
                 </p>
                 <p className="mt-0.5 truncate text-sm font-semibold text-text">
-                  {t("landing.demo.placeName")}
+                  {t("landing.hero.unknownPlaceHint")}
                 </p>
-                <p className="mt-1 text-[11px] text-success">
-                  {t("landing.hero.saved")}
+                <p className="mt-1 text-[11px] text-text-secondary">
+                  {demoCity}, {demoCountry}
                 </p>
               </div>
             </div>

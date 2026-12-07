@@ -29,21 +29,21 @@ type CreditsTone = {
 function creditsTone(ratio: number): CreditsTone {
   if (ratio <= LOW_CREDITS_RATIO) {
     return {
-      icon: "text-red-600",
-      bar: "bg-red-500",
-      value: "text-red-700",
+      icon: "text-error",
+      bar: "bg-[var(--chart-5)]",
+      value: "text-error",
     };
   }
   if (ratio <= WARN_CREDITS_RATIO) {
     return {
-      icon: "text-amber-500",
-      bar: "bg-amber-400",
-      value: "text-amber-700",
+      icon: "text-primary-light",
+      bar: "bg-[var(--chart-2)]",
+      value: "text-primary",
     };
   }
   return {
-    icon: "text-emerald-600",
-    bar: "bg-emerald-500",
+    icon: "text-primary",
+    bar: "bg-[var(--chart-3)]",
     value: "text-text",
   };
 }
@@ -115,7 +115,7 @@ export function AiCreditsCard({
       </div>
 
       <div
-        className="mt-3 h-2 overflow-hidden rounded-full bg-surface"
+        className="mt-3 h-4 overflow-hidden rounded-full bg-surface"
         role="progressbar"
         aria-valuenow={Math.round(progressPct)}
         aria-valuemin={0}

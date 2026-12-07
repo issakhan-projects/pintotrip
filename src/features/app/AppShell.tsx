@@ -29,11 +29,13 @@ import { ProfilePanel } from "@/features/profile/ProfilePanel";
 import { TripPlannerPanel } from "@/features/planner/TripPlannerPanel";
 import { ReviewSheet } from "@/features/review/ReviewSheet";
 import { TravelProfileSheet } from "@/features/onboarding";
+import { WelcomeDiscountSheet } from "@/features/auth";
 import {
   isProEntitled,
   canUseMapHighlights,
   canUsePlaceNameSearch,
 } from "@/features/profile/plans";
+import { consumeWelcomeDiscountPending } from "@/lib/welcomeDiscount";
 import { NotificationBanner } from "@/features/referral";
 import { PlacesApiDevBadge } from "@/features/app/PlacesApiDevBadge";
 import { PwaInstallPrompt } from "@/components/PwaInstallPrompt";
@@ -106,6 +108,7 @@ export function AppShell({ user, onLogout, initialTab }: AppShellProps) {
 
   const [tab, setTab] = useState<AppTab>(initialTab ?? "map");
   const [viewMode, setViewMode] = useState<MapListMode>("map");
+  const [welcomeDiscountOpen, setWelcomeDiscountOpen] = useState(false);
   const [travelProfileOpen, setTravelProfileOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -163,10 +166,17 @@ export function AppShell({ user, onLogout, initialTab }: AppShellProps) {
     setCityPickMode(false);
   }, []);
 
-  // After account setup: ask for travel tastes once.
+  // Google (and other) signups: show welcome discount once after landing.
   useEffect(() => {
-    setTravelProfileOpen(needsTravelProfile);
-  }, [needsTravelProfile]);
+    if (consumeWelcomeDiscountPending()) {
+      setWelcomeDiscountOpen(true);
+    }
+  }, []);
+
+  // After account setup: ask for travel tastes once (after welcome gift).
+  useEffect(() => {
+    setTravelProfileOpen(needsTravelProfile && !welcomeDiscountOpen);
+  }, [needsTravelProfile, welcomeDiscountOpen]);
 
   const goToTab = useCallback(
     (next: AppTab) => {
@@ -189,6 +199,7 @@ export function AppShell({ user, onLogout, initialTab }: AppShellProps) {
   );
 
   const reviewBlocked =
+    welcomeDiscountOpen ||
     travelProfileOpen ||
     addOpen ||
     searchOpen ||
@@ -524,25 +535,6 @@ export function AppShell({ user, onLogout, initialTab }: AppShellProps) {
       {tab !== "profile" ? (
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex max-w-full items-start justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:gap-3 sm:px-4 sm:pt-4">
         <div className="pointer-events-auto flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={() => goToTab("map")}
-            aria-label={t("app.brand")}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-surface-elevated/95 p-1.5 shadow-sm backdrop-blur sm:py-1.5 sm:pl-1.5 sm:pr-3.5"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/icon.svg"
-              alt=""
-              width={24}
-              height={24}
-              className="h-6 w-6 shrink-0"
-            />
-            <p className="hidden font-[family-name:var(--font-manrope)] text-sm font-semibold tracking-wide text-accent sm:block">
-              {t("app.brand")}
-            </p>
-          </button>
-
           {aiCreditsBalance !== null ? (
             <button
               type="button"
@@ -783,6 +775,7 @@ export function AppShell({ user, onLogout, initialTab }: AppShellProps) {
       <AddPlaceSheet
         open={addOpen}
         onClose={() => setAddOpen(false)}
+        onRequestOpen={() => setAddOpen(true)}
         userId={user.uid}
         isPro={canSearchPlaces}
         offerMoveMapToDetected={showMapSurface}
@@ -978,6 +971,11 @@ export function AppShell({ user, onLogout, initialTab }: AppShellProps) {
         onPlaceSaved={() => {
           void refresh();
         }}
+      />
+
+      <WelcomeDiscountSheet
+        open={welcomeDiscountOpen}
+        onClose={() => setWelcomeDiscountOpen(false)}
       />
 
       <TravelProfileSheet

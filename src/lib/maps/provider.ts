@@ -105,7 +105,7 @@ const STAY_PIN_HEX = "#0F766E";
 /** Arrival airport pin from trip-essentials flights. */
 const AIRPORT_PIN_HEX = "#C2410C";
 /** Selected itinerary pin — brand primary. */
-const SELECTED_PIN_HEX = "#42005E";
+const SELECTED_PIN_HEX = "#1447e6";
 
 export { DEMO_MAP_ID };
 

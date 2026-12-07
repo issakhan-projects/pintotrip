@@ -53,11 +53,11 @@ export function SplashScreen({
           />
           {/* eslint-disable-next-line @next/next/no-img-element -- local brand mark */}
           <img
-            src="/icon.svg"
+            src="/icon.png?v=2"
             alt=""
             width={80}
             height={80}
-            className="splash-mark-icon relative h-20 w-20"
+            className="splash-mark-icon relative h-20 w-20 rounded-full object-cover"
             decoding="async"
           />
         </div>
